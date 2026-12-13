@@ -10,26 +10,26 @@
 <meta content="
        This document describes an architecture for signaling household privacy preferences to devices in home networks through Privacy Preference Declarations (PPDs).  The architecture enables a PPD participant to discover a PPD service endpoint, establish trust in that endpoint through the applicable protocol and security profile, retrieve the applicable household policy instance, and acknowledge receipt of that policy instance.  The acknowledgment establishes that a specific policy instance was made available to the participant; it does not, by itself, assert anything about the participant's subsequent behavior. 
     " name="description">
-<meta content="xml2rfc 3.34.1" name="generator">
+<meta content="xml2rfc 3.35.0" name="generator">
 <meta content="privacy preferences" name="keyword">
 <meta content="home networks" name="keyword">
 <meta content="internet of things" name="keyword">
 <meta content="device transparency" name="keyword">
 <meta content="draft-dsmullen-ppd-architecture-latest" name="ietf.draft">
 <!-- Generator version information:
-  xml2rfc 3.34.1
-    Python 3.14.8
-    ConfigArgParse 1.8.0
+  xml2rfc 3.35.0
+    Python 3.14.10
+    ConfigArgParse 1.10.2
     google-i18n-address 3.1.1
     intervaltree 3.2.1
     Jinja2 3.1.6
-    lxml 6.1.1
+    lxml 6.2.1
     natsort 8.4.0
-    platformdirs 4.12.2
+    platformdirs 4.14.9
     pycountry 24.6.1
-    PyYAML 6.0.3
-    requests 2.33.1
-    wcwidth 0.9.1
+    PyYAML 6.0.4
+    requests 2.34.2
+    wcwidth 0.9.6
 -->
 <link href="draft-dsmullen-ppd-architecture.xml" rel="alternate" type="application/rfc+xml">
 <link href="#copyright" rel="license">
@@ -1030,7 +1030,7 @@ svg {
   & :is([stroke="white"], [stroke^="#fff"]) {
     stroke: var(--background-color);
   }
-  & :is([fill="black"], [fill^="#000"], :not([fill])) {
+  & :is([fill="black"], [fill^="#000"], :not([fill], [fill] *)) {
     fill: var(--text-color);
   }
   & :is([fill="white"], [fill^="#fff"]) {
@@ -1045,11 +1045,11 @@ svg {
 <thead><tr>
 <td class="left">Internet-Draft</td>
 <td class="center">PPDArch</td>
-<td class="right">October 2026</td>
+<td class="right">December 2026</td>
 </tr></thead>
 <tfoot><tr>
 <td class="left">Smullen &amp; Scriber</td>
-<td class="center">Expires 16 April 2027</td>
+<td class="center">Expires 16 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1062,12 +1062,12 @@ svg {
 <dd class="internet-draft">draft-dsmullen-ppd-architecture-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-10-13" class="published">13 October 2026</time>
+<time datetime="2026-12-13" class="published">13 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-04-16">16 April 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-16">16 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1116,7 +1116,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 16 April 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 16 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1343,6 +1343,9 @@ Trust in a selected endpoint, and in the policy instances it presents, is establ
 This also addresses an asymmetry common in current deployments: the household user is often required to acknowledge device- or vendor-defined terms, while the household has no comparable way to record that a participating device or associated service was presented with the household's privacy policy.
 PPD introduces a reciprocal signaling path in which presentation and acknowledgment of a household policy instance can be recorded by the household domain.
 The objective is to provide a coherent architectural basis for devices and associated services to retrieve, acknowledge, and keep current with household privacy preferences within that administrative domain.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">Other managed networks could reuse the signaling exchange where they can
+identify an authoritative policy source and derive one effective policy per
+participant. This architecture specifies the home-network deployment model.<a href="#section-1-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="conventions-and-definitions">
@@ -1362,54 +1365,54 @@ The definitions of privacy, transparency, and user control are included here bec
 <a href="#section-2.1" class="section-number selfRef">2.1. </a><a href="#name-terminology" class="section-name selfRef">Terminology</a>
         </h3>
 <span class="break"></span><dl class="dlParallel" id="section-2.1-1">
-          <dt id="section-2.1-1.1">Privacy:</dt>
+          <dt id="section-2.1-1.1">Association:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.2">
-            <p id="section-2.1-1.2.1">In this document, the ability of users to understand and shape how data about them, their household, or their home environment is collected, used, retained, and shared by devices and associated services.<a href="#section-2.1-1.2.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.2.1">The state established when a PPD participant has retrieved the current applicable effective policy and acknowledged receipt of that specific policy instance.<a href="#section-2.1-1.2.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.3">Transparency:</dt>
+<dt id="section-2.1-1.3">Association freshness:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.4">
-            <p id="section-2.1-1.4.1">The property that data practices are made visible and understandable to the user, including what data is collected, how it is processed, where it is shared, and what policy preferences apply.<a href="#section-2.1-1.4.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.4.1">The property that an association remains within the bounded interval, or before the renewal deadline, accepted by the PPD service endpoint for treating that association as current.<a href="#section-2.1-1.4.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.5">User control:</dt>
+<dt id="section-2.1-1.5">Current association:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.6">
-            <p id="section-2.1-1.6.1">The ability of a user or household to define privacy preferences and make those preferences visible to devices or associated services in a consistent and actionable way.<a href="#section-2.1-1.6.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.6.1">Association state that still corresponds to the latest applicable effective policy for the participant and remains fresh according to the renewal model enforced by the PPD service endpoint.<a href="#section-2.1-1.6.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.7">Privacy Preference Declaration (PPD):</dt>
+<dt id="section-2.1-1.7">Effective policy:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.8">
-            <p id="section-2.1-1.8.1">A structured expression of household privacy preferences that can be discovered, retrieved, and acknowledged by PPD participants.<a href="#section-2.1-1.8.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.8.1">The policy instance that applies to a particular PPD participant at a particular time, after effective policy derivation has resolved household policy state and any applicable participant-specific inputs.<a href="#section-2.1-1.8.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.9">PPD service endpoint:</dt>
+<dt id="section-2.1-1.9">Effective policy derivation:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.10">
-            <p id="section-2.1-1.10.1">A participant-facing service, and the baseline discovery target for participants, through which a PPD participant discovers, retrieves, and acknowledges applicable policy instances.<a href="#section-2.1-1.10.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.10.1">The logical function, performed by or on behalf of the policy authority, that determines the effective policy instance for a participant.<a href="#section-2.1-1.10.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.11">Policy authority:</dt>
+<dt id="section-2.1-1.11">Household policy:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.12">
-            <p id="section-2.1-1.12.1">The authoritative source of household policy state and of any inputs used to derive an effective policy for a participant.  The policy authority may be local or remote.  Participants are not required to discover or address the policy authority directly in the baseline architecture.<a href="#section-2.1-1.12.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.12.1">A policy selected or maintained for a home network that represents the household's privacy preferences.<a href="#section-2.1-1.12.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.13">Household policy:</dt>
+<dt id="section-2.1-1.13">Needs reassociation:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.14">
-            <p id="section-2.1-1.14.1">A policy selected or maintained for a home network that represents the household's privacy preferences.<a href="#section-2.1-1.14.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.14.1">A state in which current association cannot be confirmed because the applicable effective policy changed, participant state relevant to effective policy derivation changed, or enough state was lost that the existing association no longer applies reliably.<a href="#section-2.1-1.14.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.15">Effective policy derivation:</dt>
+<dt id="section-2.1-1.15">Network-observed device:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.16">
-            <p id="section-2.1-1.16.1">The logical function, performed by or on behalf of the policy authority, that determines the effective policy instance for a participant.<a href="#section-2.1-1.16.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.16.1">A device that is visible to the local network through ordinary network observation but that has not established association through PPD.<a href="#section-2.1-1.16.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.17">Effective policy:</dt>
+<dt id="section-2.1-1.17">Policy acknowledgment:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.18">
-            <p id="section-2.1-1.18.1">The policy instance that applies to a particular PPD participant at a particular time, after effective policy derivation has resolved household policy state and any applicable participant-specific inputs.<a href="#section-2.1-1.18.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.18.1">A signal that a PPD participant has received a specific effective policy instance.  A policy acknowledgment is not a statement that the device is compatible with every policy term or that the device will behave in a particular way.<a href="#section-2.1-1.18.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.19">PPD participant:</dt>
+<dt id="section-2.1-1.19">Policy authority:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.20">
-            <p id="section-2.1-1.20.1">A device, or a trusted intermediary such as a backend service acting on behalf of a device, that participates in PPD by retrieving and acknowledging an applicable policy instance.<a href="#section-2.1-1.20.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.20.1">The authoritative source of household policy state and of any inputs used to derive an effective policy for a participant.  The policy authority may be local or remote.  Participants are not required to discover or address the policy authority directly in the baseline architecture.<a href="#section-2.1-1.20.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
 <dt id="section-2.1-1.21">Policy instance:</dt>
@@ -1417,54 +1420,49 @@ The definitions of privacy, transparency, and user control are included here bec
             <p id="section-2.1-1.22.1">A specific version or representation of an effective policy that can be identified for acknowledgment and recordkeeping.<a href="#section-2.1-1.22.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.23">Association:</dt>
+<dt id="section-2.1-1.23">PPD participant:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.24">
-            <p id="section-2.1-1.24.1">The state established when a PPD participant has retrieved the current applicable effective policy and acknowledged receipt of that specific policy instance.<a href="#section-2.1-1.24.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.24.1">A device, or a trusted intermediary such as a backend service acting on behalf of a device, that participates in PPD by retrieving and acknowledging an applicable policy instance.<a href="#section-2.1-1.24.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.25">Current association:</dt>
+<dt id="section-2.1-1.25">PPD service endpoint:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.26">
-            <p id="section-2.1-1.26.1">Association state that still corresponds to the latest applicable effective policy for the participant and remains fresh according to the renewal model enforced by the PPD service endpoint.<a href="#section-2.1-1.26.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.26.1">A participant-facing service, and the baseline discovery target for participants, through which a PPD participant discovers, retrieves, and acknowledges applicable policy instances.<a href="#section-2.1-1.26.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.27">Association freshness:</dt>
+<dt id="section-2.1-1.27">Privacy:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.28">
-            <p id="section-2.1-1.28.1">The property that an association remains within the bounded interval, or before the renewal deadline, accepted by the PPD service endpoint for treating that association as current.<a href="#section-2.1-1.28.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.28.1">In this document, the ability of users to understand and shape how data about them, their household, or their home environment is collected, used, retained, and shared by devices and associated services.<a href="#section-2.1-1.28.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.29">Stale association:</dt>
+<dt id="section-2.1-1.29">Privacy Preference Declaration (PPD):</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.30">
-            <p id="section-2.1-1.30.1">Association state that still refers to the latest applicable effective policy instance, but whose freshness can no longer be confirmed because renewal did not occur within the bounded interval accepted by the PPD service endpoint.<a href="#section-2.1-1.30.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.30.1">A structured expression of household privacy preferences that can be discovered, retrieved, and acknowledged by PPD participants.<a href="#section-2.1-1.30.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.31">Needs reassociation:</dt>
+<dt id="section-2.1-1.31">Reassociation:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.32">
-            <p id="section-2.1-1.32.1">A state in which current association cannot be confirmed because the applicable effective policy changed, participant state relevant to effective policy derivation changed, or enough state was lost that the existing association no longer applies reliably.<a href="#section-2.1-1.32.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.32.1">The process by which a PPD participant recovers from stale association or a needs-reassociation state and re-establishes current association.<a href="#section-2.1-1.32.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.33">Reassociation:</dt>
+<dt id="section-2.1-1.33">Stale association:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.34">
-            <p id="section-2.1-1.34.1">The process by which a PPD participant recovers from stale association or a needs-reassociation state and re-establishes current association.<a href="#section-2.1-1.34.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.34.1">Association state that still refers to the latest applicable effective policy instance, but whose freshness can no longer be confirmed because renewal did not occur within the bounded interval accepted by the PPD service endpoint.<a href="#section-2.1-1.34.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.35">Broken association:</dt>
+<dt id="section-2.1-1.35">Transparency:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.36">
-            <p id="section-2.1-1.36.1">A state in which stored or reported information is contradictory or incomplete enough that current association cannot be determined reliably.<a href="#section-2.1-1.36.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.36.1">The property that data practices are made visible and understandable to the user, including what data is collected, how it is processed, where it is shared, and what policy preferences apply.<a href="#section-2.1-1.36.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.37">Policy acknowledgment:</dt>
+<dt id="section-2.1-1.37">Unmanaged device:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.38">
-            <p id="section-2.1-1.38.1">A signal that a PPD participant has received a specific effective policy instance.  A policy acknowledgment is not a statement that the device is compatible with every policy term or that the device will behave in a particular way.<a href="#section-2.1-1.38.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.38.1">A network-observed device that is not known to participate in PPD or is not currently manageable through PPD association.<a href="#section-2.1-1.38.1" class="pilcrow">¶</a></p>
 </dd>
           <dd class="break"></dd>
-<dt id="section-2.1-1.39">Network-observed device:</dt>
+<dt id="section-2.1-1.39">User control:</dt>
           <dd style="margin-left: 1.5em" id="section-2.1-1.40">
-            <p id="section-2.1-1.40.1">A device that is visible to the local network through ordinary network observation but that has not established association through PPD.<a href="#section-2.1-1.40.1" class="pilcrow">¶</a></p>
-</dd>
-          <dd class="break"></dd>
-<dt id="section-2.1-1.41">Unmanaged device:</dt>
-          <dd style="margin-left: 1.5em" id="section-2.1-1.42">
-            <p id="section-2.1-1.42.1">A network-observed device that is not known to participate in PPD or is not currently manageable through PPD association.<a href="#section-2.1-1.42.1" class="pilcrow">¶</a></p>
+            <p id="section-2.1-1.40.1">The ability of a user or household to define privacy preferences and make those preferences visible to devices or associated services in a consistent and actionable way.<a href="#section-2.1-1.40.1" class="pilcrow">¶</a></p>
 </dd>
         <dd class="break"></dd>
 </dl>
@@ -1507,7 +1505,7 @@ This fosters a general resignation towards privacy management, making it difficu
           <h4 id="name-dnt-and-p3p">
 <a href="#section-3.3.1" class="section-number selfRef">3.3.1. </a><a href="#name-dnt-and-p3p" class="section-name selfRef">DNT and P3P</a>
           </h4>
-<p id="section-3.3.1-1">Protocols like Do Not Track (DNT) and Platform for Privacy Preferences Project (P3P) have not achieved widespread adoption and have proven inadequate for addressing nuanced privacy needs.
+<p id="section-3.3.1-1">Protocols like Do Not Track (DNT) <span>[<a href="#DNT" class="cite xref">DNT</a>]</span> and the Platform for Privacy Preferences (P3P) <span>[<a href="#P3P" class="cite xref">P3P</a>]</span> have not achieved widespread adoption and have proven inadequate for addressing nuanced privacy needs.
 These protocols do not provide the participant-specific policy signaling, lifecycle handling, or home-network operational posture needed here.
 They also do not provide a practical basis for recording that a participating device or associated service was presented with a household policy instance.<a href="#section-3.3.1-1" class="pilcrow">¶</a></p>
 </section>
@@ -1528,11 +1526,11 @@ The two approaches may complement each other in a deployment, but MUD does not p
           <h4 id="name-privacy-vocabularies-and-po">
 <a href="#section-3.3.3" class="section-number selfRef">3.3.3. </a><a href="#name-privacy-vocabularies-and-po" class="section-name selfRef">Privacy Vocabularies and Policy Models</a>
           </h4>
-<p id="section-3.3.3-1">Vocabulary and policy-expression efforts such as the Data Privacy Vocabulary (DPV) and ODRL are closer to the content layer than to the signaling layer.
+<p id="section-3.3.3-1">Vocabulary and policy-expression efforts such as the Data Privacy Vocabulary (DPV) <span>[<a href="#DPV" class="cite xref">DPV</a>]</span> and the Open Digital Rights Language (ODRL) <span>[<a href="#ODRL" class="cite xref">ODRL</a>]</span> are closer to the content layer than to the signaling layer.
 PPD does not attempt to replace such work with a new general-purpose ontology or rights language.
 Instead, PPD separates concerns: this architecture defines roles and
 lifecycle; <span>[<a href="#I-D.draft-dsmullen-ppd-taxonomy" class="cite xref">I-D.draft-dsmullen-ppd-taxonomy</a>]</span> defines the core fields and
-shared computable floor that can map to richer vocabularies; and
+shared core vocabulary that can map to richer vocabularies; and
 <span>[<a href="#I-D.draft-dsmullen-ppd-protocol" class="cite xref">I-D.draft-dsmullen-ppd-protocol</a>]</span> defines the participant-facing signaling
 path by which an effective household policy is presented and acknowledged.<a href="#section-3.3.3-1" class="pilcrow">¶</a></p>
 </section>
@@ -1567,11 +1565,13 @@ The PPD service endpoint also determines the initial freshness state of that ass
         <h3 id="name-policy-update-and-reassocia">
 <a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-policy-update-and-reassocia" class="section-name selfRef">Policy Update and Reassociation</a>
         </h3>
-<p id="section-4.2-1">The household policy, or the participant's effective policy, changes.
-The PPD service endpoint immediately invalidates current association for the participant.
-The participant enters a needs-reassociation state until it retrieves and acknowledges the updated effective policy instance.
-This scenario illustrates that association state is tied to a specific policy instance and not to prior acknowledgments alone.
-Reassociation re-establishes current association by confirming that the participant has seen the latest applicable policy instance.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
+<p id="section-4.2-1">The applicable effective policy changes for a participant.
+The PPD service endpoint immediately marks the association as needing
+reassociation. The participant can detect the change on its next effective-policy
+retrieval or receive a reassociation indication during renewal. The participant
+restores current association by retrieving and acknowledging the updated effective
+policy instance. <span>[<a href="#I-D.draft-dsmullen-ppd-protocol" class="cite xref">I-D.draft-dsmullen-ppd-protocol</a>]</span> specifies how the endpoint
+conveys these indications during participant-initiated exchanges.<a href="#section-4.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="association-freshness-expiry-and-renewal">
@@ -1663,7 +1663,7 @@ Their presence can inform transparency and local management decisions, but it do
             <p id="section-5.3-1.1.1">Allow deployments to place policy storage and effective-policy derivation locally or remotely without changing the baseline participant-facing contract.<a href="#section-5.3-1.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-5.3-1.2">
-            <p id="section-5.3-1.2.1">Leave room for deployment-specific protocol profiles where constrained environments or different operational models require them, including trusted-intermediary participation for devices that cannot satisfy the minimum authenticated direct-participant bar.<a href="#section-5.3-1.2.1" class="pilcrow">¶</a></p>
+            <p id="section-5.3-1.2.1">Leave room for deployment-specific protocol profiles where constrained environments or different operational models require them, including trusted-intermediary participation for devices that cannot satisfy the authentication requirements for direct participation.<a href="#section-5.3-1.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -1722,7 +1722,7 @@ are defined in <span>[<a href="#I-D.draft-dsmullen-ppd-protocol" class="cite xre
             <p id="section-7.1-2.1.1">Resource Constraints: Participants and home-network components may be
 constrained in processing power, memory, or bandwidth. The architecture
 therefore favors lightweight participant-facing interaction. Where a device
-cannot satisfy the minimum authenticated direct-participant bar, this
+cannot satisfy the authentication requirements for direct participation, this
 architecture expects indirect participation through a trusted intermediary
 rather than weakening the meaning of direct participation.<a href="#section-7.1-2.1.1" class="pilcrow">¶</a></p>
 </li>
@@ -1733,10 +1733,9 @@ relevant in some deployments, but it is outside the baseline architecture.<a hre
 </li>
           <li class="normal" id="section-7.1-2.3">
             <p id="section-7.1-2.3.1">Endpoint Discovery and Trust: Every participant supports a configured or
-provisioned PPD service endpoint as the minimum interoperable floor.
-Deployments <span class="bcp14">MAY</span> layer optional local-network discovery profiles on top of
-that floor. Configuration or local-network mechanisms can identify
-candidate PPD service endpoints, but discovery alone does not establish
+provisioned candidate PPD service origin. Deployments <span class="bcp14">MAY</span> also use
+local-network discovery profiles. Configuration or local-network mechanisms
+can identify candidate service origins, but discovery alone does not establish
 authority. The applicable protocol profile needs a separate way to
 authenticate the selected endpoint and confirm that the policy it presents
 is authoritative for the participant's household context. This keeps the
@@ -1777,6 +1776,26 @@ In either case, the participant no longer has current association.<a href="#sect
 are not the source of truth for whether association is current.
 The PPD service endpoint determines whether a participant is current, stale, or
 in needs reassociation.<a href="#section-7.2-5" class="pilcrow">¶</a></p>
+<p id="section-7.2-6">The diagram shows association transitions as tracked by the service endpoint.
+The policy-change transition also applies when a relevant participant state
+change or loss of association state requires reassociation.<a href="#section-7.2-6" class="pilcrow">¶</a></p>
+<div class="alignLeft art-text artwork" id="section-7.2-7">
+<pre>
+[No association] --- receive and acknowledge policy --&gt; [Current]
+
+             freshness expires, policy unchanged
+ [Current] -----------------------------------------&gt; [Stale]
+     ^                                                   |
+     +---------------- successful renewal ----------------+
+
+ [Current] --- policy changes --+
+                                v
+ [Stale] ----- policy changes --&gt; [Needs reassociation]
+                                          |
+ [Current] &lt;--- receive and acknowledge --+
+                     current policy
+</pre><a href="#section-7.2-7" class="pilcrow">¶</a>
+</div>
 </section>
 </div>
 <div id="discovery-and-policy-authority-boundary">
@@ -1789,10 +1808,8 @@ from trust establishment.
 A participant may learn one or more candidate PPD service endpoints through
 configuration or local network mechanisms, but discovery alone does not make
 any candidate authoritative.
-Every participant supports a configured or provisioned participant-facing
-service endpoint as the minimum interoperable floor.
-Deployments <span class="bcp14">MAY</span> layer optional local-network discovery profiles on top of that
-floor.
+Every participant supports a configured or provisioned candidate PPD service
+origin. Deployments <span class="bcp14">MAY</span> also use local-network discovery profiles.
 Such profiles may use local naming, default-gateway probing, multicast service
 discovery, DHCP-delivered hints, or technology-specific onboarding assistance.
 This architecture does not require one universal automatic mechanism, because
@@ -1837,12 +1854,16 @@ concrete mechanism details.<a href="#section-7.3-6" class="pilcrow">¶</a></p>
         <h3 id="name-key-components">
 <a href="#section-7.4" class="section-number selfRef">7.4. </a><a href="#name-key-components" class="section-name selfRef">Key Components</a>
         </h3>
-<p id="section-7.4-1">User Interface: A user-friendly interface (e.g., mobile app, web portal) for creating and managing privacy preferences.<a href="#section-7.4-1" class="pilcrow">¶</a></p>
+<p id="section-7.4-1">User Interface: An interface, such as a mobile app or web portal, that a household uses to create and manage privacy preferences.<a href="#section-7.4-1" class="pilcrow">¶</a></p>
 <p id="section-7.4-2">PPD Service Endpoint: A participant-facing service through which PPD participants discover, retrieve, and acknowledge applicable policy instances.
 In a common home deployment model, this service is hosted by a residential gateway or equivalent home-network service.
 A participant may learn candidate PPD service endpoints through configuration or local network discovery, but it treats a selected endpoint as authoritative only after the applicable trust mechanism succeeds.<a href="#section-7.4-2" class="pilcrow">¶</a></p>
 <p id="section-7.4-3">Policy Authority: The authoritative source of household policy state and any inputs used for effective policy derivation.
-The policy authority may be local or remote.
+The policy authority and PPD service endpoint are logical roles. Both can run
+on the same residential gateway, or a gateway can expose the service endpoint
+and obtain effective policies from a hosted policy authority. A deployment
+with separate components preserves the policy and authority bindings described
+above.
 A PPD service endpoint can obtain policy from a policy authority without exposing internal storage or computation topology to participants.
 Participants are not required to discover or communicate with the policy authority directly in the baseline architecture.<a href="#section-7.4-3" class="pilcrow">¶</a></p>
 <p id="section-7.4-4">Effective Policy Derivation: The logical function, performed by or on behalf of the policy authority, that determines the applicable policy instance for a participant.<a href="#section-7.4-4" class="pilcrow">¶</a></p>
@@ -1864,9 +1885,8 @@ participants, the PPD service endpoint, and the policy authority.<a href="#secti
 preferences may express which types of data may be collected, under what
 conditions data may be processed or shared, and which retention practices are
 acceptable. User-interface design for authoring those preferences is out of
-scope, as are the detailed semantic fields and qualifier families used in the
-policy representation; those are defined in
-<span>[<a href="#I-D.draft-dsmullen-ppd-taxonomy" class="cite xref">I-D.draft-dsmullen-ppd-taxonomy</a>]</span>.<a href="#section-7.5-2" class="pilcrow">¶</a></p>
+scope. <span>[<a href="#I-D.draft-dsmullen-ppd-taxonomy" class="cite xref">I-D.draft-dsmullen-ppd-taxonomy</a>]</span> defines the detailed semantic
+fields and qualifier families used in the policy representation.<a href="#section-7.5-2" class="pilcrow">¶</a></p>
 <p id="section-7.5-3">Once created, the preferences are maintained by a policy authority, which may
 be local or remote and may include storage, effective-policy derivation, or
 both. When a new participant joins the home network, it obtains one or more
@@ -1892,14 +1912,11 @@ consent interactions are clear, proportionate, and resistant to manipulative
 or fatiguing prompting.<a href="#section-7.5-5" class="pilcrow">¶</a></p>
 <p id="section-7.5-6">Current association is not indefinite.
 If the participant does not renew before the freshness interval expires, the PPD service endpoint treats the association as stale even if the applicable effective policy instance is unchanged.
-Reassociation is required when current association can no longer be confirmed.
-This can occur because the applicable effective policy changed, participant
-state relevant to effective policy derivation changed, the association became
-stale, or enough state was lost that the prior association can no longer be
-trusted. Reassociation re-establishes current association by retrieving and
-acknowledging the latest applicable effective policy instance, or by
-completing the applicable renewal procedure when the policy instance is
-unchanged.<a href="#section-7.5-6" class="pilcrow">¶</a></p>
+A participant with stale association can restore current association through
+renewal if the applicable policy instance is unchanged and the endpoint
+accepts renewal. When reassociation is required, the participant restores
+current association by retrieving and acknowledging the latest applicable
+effective policy instance.<a href="#section-7.5-6" class="pilcrow">¶</a></p>
 <p id="section-7.5-7"><span>[<a href="#I-D.draft-dsmullen-ppd-protocol" class="cite xref">I-D.draft-dsmullen-ppd-protocol</a>]</span> defines the participant-facing message
 formats, baseline machine-readable encoding, and the way association freshness
 is conveyed. This architecture remains limited to the signaling and
@@ -1931,7 +1948,7 @@ Network observation does not create association, does not imply that the device 
 <p id="section-8-1">The specific details of the privacy policy language are out of scope for this
 document. The policy vocabulary and taxonomy of privacy concepts and
 attributes are defined in <span>[<a href="#I-D.draft-dsmullen-ppd-taxonomy" class="cite xref">I-D.draft-dsmullen-ppd-taxonomy</a>]</span>, including the
-compact identifier model, the shared computable semantic floor, extension
+compact identifier model, the shared core vocabulary for interoperable comparison, extension
 namespaces, and the mapping expectations used by
 <span>[<a href="#I-D.draft-dsmullen-ppd-protocol" class="cite xref">I-D.draft-dsmullen-ppd-protocol</a>]</span>.<a href="#section-8-1" class="pilcrow">¶</a></p>
 <div id="language-requirements">
@@ -1953,7 +1970,7 @@ namespaces, and the mapping expectations used by
             <p id="section-8.1-1.4.1">Internationalization-compatible: Policies and identifiers used within them may need to support multilingual environments and non-ASCII characters.<a href="#section-8.1-1.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
-<p id="section-8.1-2">To ensure consistent interpretation and comparison of string-based policy elements, such as device names, labels, or category identifier string handling practices should align with the guidelines defined in <span>[<a href="#RFC7564" class="cite xref">RFC7564</a>]</span>.
+<p id="section-8.1-2">To ensure consistent interpretation and comparison of string-based policy elements, such as device names, labels, or category identifier string handling practices should align with the guidelines defined in <span>[<a href="#RFC8264" class="cite xref">RFC8264</a>]</span>.
 This is particularly important when identifiers or user-facing labels are created, stored, or matched across vendors or systems that operate in different locales or character encodings.<a href="#section-8.1-2" class="pilcrow">¶</a></p>
 </section>
 </div>
@@ -2008,13 +2025,10 @@ Future work may include:<a href="#section-9.2-1" class="pilcrow">¶</a></p>
             <p id="section-9.2-2.2.1">Recordkeeping mechanisms for correlating policy delivery and acknowledgment records.<a href="#section-9.2-2.2.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-9.2-2.3">
-            <p id="section-9.2-2.3.1">State models that distinguish current, stale, and needs-reassociation participant status.<a href="#section-9.2-2.3.1" class="pilcrow">¶</a></p>
+            <p id="section-9.2-2.3.1">Deconfliction strategies for devices unable to meet all user-defined constraints.<a href="#section-9.2-2.3.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="section-9.2-2.4">
-            <p id="section-9.2-2.4.1">Deconfliction strategies for devices unable to meet all user-defined constraints.<a href="#section-9.2-2.4.1" class="pilcrow">¶</a></p>
-</li>
-          <li class="normal" id="section-9.2-2.5">
-            <p id="section-9.2-2.5.1">Deployment-local management options, such as notifications or inventory display.<a href="#section-9.2-2.5.1" class="pilcrow">¶</a></p>
+            <p id="section-9.2-2.4.1">Deployment-local management options, such as notifications or inventory display.<a href="#section-9.2-2.4.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>
@@ -2082,7 +2096,7 @@ Future design guidance may address:<a href="#section-9.3-1" class="pilcrow">¶</
           <p id="section-11-2.2.1">Support identifier consistency across diverse vendors and locales.<a href="#section-11-2.2.1" class="pilcrow">¶</a></p>
 </li>
         <li class="normal" id="section-11-2.3">
-          <p id="section-11-2.3.1">Consider alignment with <span>[<a href="#RFC7564" class="cite xref">RFC7564</a>]</span> for handling Unicode-aware identifiers in a secure and interoperable way.<a href="#section-11-2.3.1" class="pilcrow">¶</a></p>
+          <p id="section-11-2.3.1">Consider alignment with <span>[<a href="#RFC8264" class="cite xref">RFC8264</a>]</span> for handling Unicode-aware identifiers in a secure and interoperable way.<a href="#section-11-2.3.1" class="pilcrow">¶</a></p>
 </li>
       </ul>
 </section>
@@ -2214,13 +2228,29 @@ Any local response to non-participation or other local observations is outside t
 <a href="#section-13.2" class="section-number selfRef">13.2. </a><a href="#name-informative-references" class="section-name selfRef">Informative References</a>
         </h3>
 <dl class="references">
+<dt id="DNT">[DNT]</dt>
+        <dd>
+<span class="refTitle">"Tracking Preference Expression (DNT)"</span>, <time datetime="2019-01-17" class="refDate">17 January 2019</time>, <span>&lt;<a href="https://www.w3.org/TR/tracking-dnt/">https://www.w3.org/TR/tracking-dnt/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="DPV">[DPV]</dt>
+        <dd>
+<span class="refTitle">"Data Privacy Vocabulary (DPV), version 2.2"</span>, <time datetime="2025-10-31" class="refDate">31 October 2025</time>, <span>&lt;<a href="https://w3c-cg.github.io/dpv/2.2/dpv/">https://w3c-cg.github.io/dpv/2.2/dpv/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="I-D.draft-dsmullen-ppd-protocol">[I-D.draft-dsmullen-ppd-protocol]</dt>
         <dd>
 <span class="refAuthor">Smullen, D.</span> and <span class="refAuthor">B. Scriber</span>, <span class="refTitle">"Privacy Preference Declaration Protocol Specification"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-dsmullen-ppd-protocol-04</span>, <time datetime="2026-10-13" class="refDate">13 October 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-dsmullen-ppd-protocol-04">https://datatracker.ietf.org/doc/html/draft-dsmullen-ppd-protocol-04</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="I-D.draft-dsmullen-ppd-taxonomy">[I-D.draft-dsmullen-ppd-taxonomy]</dt>
         <dd>
-<span class="refAuthor">Smullen, D.</span> and <span class="refAuthor">B. Scriber</span>, <span class="refTitle">"Privacy Preference Declaration Taxonomy"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-dsmullen-ppd-taxonomy-05</span>, <time datetime="2026-05-22" class="refDate">22 May 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-dsmullen-ppd-taxonomy-05">https://datatracker.ietf.org/doc/html/draft-dsmullen-ppd-taxonomy-05</a>&gt;</span>. </dd>
+<span class="refAuthor">Smullen, D.</span> and <span class="refAuthor">B. Scriber</span>, <span class="refTitle">"Privacy Preference Declaration Taxonomy"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-dsmullen-ppd-taxonomy-06</span>, <time datetime="2026-11-22" class="refDate">22 November 2026</time>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-dsmullen-ppd-taxonomy-06">https://datatracker.ietf.org/doc/html/draft-dsmullen-ppd-taxonomy-06</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="ODRL">[ODRL]</dt>
+        <dd>
+<span class="refTitle">"ODRL Information Model 2.2"</span>, <time datetime="2018-02-15" class="refDate">15 February 2018</time>, <span>&lt;<a href="https://www.w3.org/TR/odrl-model/">https://www.w3.org/TR/odrl-model/</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="P3P">[P3P]</dt>
+        <dd>
+<span class="refTitle">"The Platform for Privacy Preferences 1.0 (P3P1.0) Specification"</span>, <time datetime="2002-04-16" class="refDate">16 April 2002</time>, <span>&lt;<a href="https://www.w3.org/TR/P3P/">https://www.w3.org/TR/P3P/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC6973">[RFC6973]</dt>
         <dd>
@@ -2230,9 +2260,9 @@ Any local response to non-participation or other local observations is outside t
         <dd>
 <span class="refAuthor">Farrell, S.</span> and <span class="refAuthor">H. Tschofenig</span>, <span class="refTitle">"Pervasive Monitoring Is an Attack"</span>, <span class="seriesInfo">BCP 188</span>, <span class="seriesInfo">RFC 7258</span>, <span class="seriesInfo">DOI 10.17487/RFC7258</span>, <time datetime="2014-05" class="refDate">May 2014</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7258">https://www.rfc-editor.org/rfc/rfc7258</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="RFC7564">[RFC7564]</dt>
+<dt id="RFC8264">[RFC8264]</dt>
         <dd>
-<span class="refAuthor">Saint-Andre, P.</span> and <span class="refAuthor">M. Blanchet</span>, <span class="refTitle">"PRECIS Framework: Preparation, Enforcement, and Comparison of Internationalized Strings in Application Protocols"</span>, <span class="seriesInfo">RFC 7564</span>, <span class="seriesInfo">DOI 10.17487/RFC7564</span>, <time datetime="2015-05" class="refDate">May 2015</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc7564">https://www.rfc-editor.org/rfc/rfc7564</a>&gt;</span>. </dd>
+<span class="refAuthor">Saint-Andre, P.</span> and <span class="refAuthor">M. Blanchet</span>, <span class="refTitle">"PRECIS Framework: Preparation, Enforcement, and Comparison of Internationalized Strings in Application Protocols"</span>, <span class="seriesInfo">RFC 8264</span>, <span class="seriesInfo">DOI 10.17487/RFC8264</span>, <time datetime="2017-10" class="refDate">October 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8264">https://www.rfc-editor.org/rfc/rfc8264</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC8280">[RFC8280]</dt>
         <dd>
