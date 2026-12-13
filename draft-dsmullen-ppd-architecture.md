@@ -34,6 +34,24 @@ author:
     organization: CableLabs
     email: "brian.scriber@computer.org"
 
+informative:
+  DNT:
+    title: Tracking Preference Expression (DNT)
+    target: https://www.w3.org/TR/tracking-dnt/
+    date: 2019-01-17
+  P3P:
+    title: The Platform for Privacy Preferences 1.0 (P3P1.0) Specification
+    target: https://www.w3.org/TR/P3P/
+    date: 2002-04-16
+  DPV:
+    title: Data Privacy Vocabulary (DPV), version 2.2
+    target: https://w3c-cg.github.io/dpv/2.2/dpv/
+    date: 2025-10-31
+  ODRL:
+    title: ODRL Information Model 2.2
+    target: https://www.w3.org/TR/odrl-model/
+    date: 2018-02-15
+
 --- abstract
 
 This document describes an architecture for signaling household privacy preferences to devices in home networks through Privacy Preference Declarations (PPDs).  The architecture enables a PPD participant to discover a PPD service endpoint, establish trust in that endpoint through the applicable protocol and security profile, retrieve the applicable household policy instance, and acknowledge receipt of that policy instance.  The acknowledgment establishes that a specific policy instance was made available to the participant; it does not, by itself, assert anything about the participant's subsequent behavior.
@@ -71,6 +89,10 @@ This also addresses an asymmetry common in current deployments: the household us
 PPD introduces a reciprocal signaling path in which presentation and acknowledgment of a household policy instance can be recorded by the household domain.
 The objective is to provide a coherent architectural basis for devices and associated services to retrieve, acknowledge, and keep current with household privacy preferences within that administrative domain.
 
+Other managed networks could reuse the signaling exchange where they can
+identify an authoritative policy source and derive one effective policy per
+participant. This architecture specifies the home-network deployment model.
+
 
 # Conventions and Definitions
 
@@ -81,68 +103,65 @@ The definitions of privacy, transparency, and user control are included here bec
 
 ## Terminology
 
-Privacy:
-:  In this document, the ability of users to understand and shape how data about them, their household, or their home environment is collected, used, retained, and shared by devices and associated services.
-
-Transparency:
-:  The property that data practices are made visible and understandable to the user, including what data is collected, how it is processed, where it is shared, and what policy preferences apply.
-
-User control:
-:  The ability of a user or household to define privacy preferences and make those preferences visible to devices or associated services in a consistent and actionable way.
-
-Privacy Preference Declaration (PPD):
-:  A structured expression of household privacy preferences that can be discovered, retrieved, and acknowledged by PPD participants.
-
-PPD service endpoint:
-:  A participant-facing service, and the baseline discovery target for participants, through which a PPD participant discovers, retrieves, and acknowledges applicable policy instances.
-
-Policy authority:
-:  The authoritative source of household policy state and of any inputs used to derive an effective policy for a participant.  The policy authority may be local or remote.  Participants are not required to discover or address the policy authority directly in the baseline architecture.
-
-Household policy:
-:  A policy selected or maintained for a home network that represents the household's privacy preferences.
-
-Effective policy derivation:
-:  The logical function, performed by or on behalf of the policy authority, that determines the effective policy instance for a participant.
-
-Effective policy:
-:  The policy instance that applies to a particular PPD participant at a particular time, after effective policy derivation has resolved household policy state and any applicable participant-specific inputs.
-
-PPD participant:
-:  A device, or a trusted intermediary such as a backend service acting on behalf of a device, that participates in PPD by retrieving and acknowledging an applicable policy instance.
-
-Policy instance:
-:  A specific version or representation of an effective policy that can be identified for acknowledgment and recordkeeping.
-
 Association:
 :  The state established when a PPD participant has retrieved the current applicable effective policy and acknowledged receipt of that specific policy instance.
-
-Current association:
-:  Association state that still corresponds to the latest applicable effective policy for the participant and remains fresh according to the renewal model enforced by the PPD service endpoint.
 
 Association freshness:
 :  The property that an association remains within the bounded interval, or before the renewal deadline, accepted by the PPD service endpoint for treating that association as current.
 
-Stale association:
-:  Association state that still refers to the latest applicable effective policy instance, but whose freshness can no longer be confirmed because renewal did not occur within the bounded interval accepted by the PPD service endpoint.
+Current association:
+:  Association state that still corresponds to the latest applicable effective policy for the participant and remains fresh according to the renewal model enforced by the PPD service endpoint.
+
+Effective policy:
+:  The policy instance that applies to a particular PPD participant at a particular time, after effective policy derivation has resolved household policy state and any applicable participant-specific inputs.
+
+Effective policy derivation:
+:  The logical function, performed by or on behalf of the policy authority, that determines the effective policy instance for a participant.
+
+Household policy:
+:  A policy selected or maintained for a home network that represents the household's privacy preferences.
 
 Needs reassociation:
 :  A state in which current association cannot be confirmed because the applicable effective policy changed, participant state relevant to effective policy derivation changed, or enough state was lost that the existing association no longer applies reliably.
 
-Reassociation:
-:  The process by which a PPD participant recovers from stale association or a needs-reassociation state and re-establishes current association.
-
-Broken association:
-:  A state in which stored or reported information is contradictory or incomplete enough that current association cannot be determined reliably.
+Network-observed device:
+:  A device that is visible to the local network through ordinary network observation but that has not established association through PPD.
 
 Policy acknowledgment:
 :  A signal that a PPD participant has received a specific effective policy instance.  A policy acknowledgment is not a statement that the device is compatible with every policy term or that the device will behave in a particular way.
 
-Network-observed device:
-:  A device that is visible to the local network through ordinary network observation but that has not established association through PPD.
+Policy authority:
+:  The authoritative source of household policy state and of any inputs used to derive an effective policy for a participant.  The policy authority may be local or remote.  Participants are not required to discover or address the policy authority directly in the baseline architecture.
+
+Policy instance:
+:  A specific version or representation of an effective policy that can be identified for acknowledgment and recordkeeping.
+
+PPD participant:
+:  A device, or a trusted intermediary such as a backend service acting on behalf of a device, that participates in PPD by retrieving and acknowledging an applicable policy instance.
+
+PPD service endpoint:
+:  A participant-facing service, and the baseline discovery target for participants, through which a PPD participant discovers, retrieves, and acknowledges applicable policy instances.
+
+Privacy:
+:  In this document, the ability of users to understand and shape how data about them, their household, or their home environment is collected, used, retained, and shared by devices and associated services.
+
+Privacy Preference Declaration (PPD):
+:  A structured expression of household privacy preferences that can be discovered, retrieved, and acknowledged by PPD participants.
+
+Reassociation:
+:  The process by which a PPD participant recovers from stale association or a needs-reassociation state and re-establishes current association.
+
+Stale association:
+:  Association state that still refers to the latest applicable effective policy instance, but whose freshness can no longer be confirmed because renewal did not occur within the bounded interval accepted by the PPD service endpoint.
+
+Transparency:
+:  The property that data practices are made visible and understandable to the user, including what data is collected, how it is processed, where it is shared, and what policy preferences apply.
 
 Unmanaged device:
 :  A network-observed device that is not known to participate in PPD or is not currently manageable through PPD association.
+
+User control:
+:  The ability of a user or household to define privacy preferences and make those preferences visible to devices or associated services in a consistent and actionable way.
 
 # Limitations of Existing Mechanisms
 
@@ -163,7 +182,7 @@ This fosters a general resignation towards privacy management, making it difficu
 
 ### DNT and P3P
 
-Protocols like Do Not Track (DNT) and Platform for Privacy Preferences Project (P3P) have not achieved widespread adoption and have proven inadequate for addressing nuanced privacy needs.
+Protocols like Do Not Track (DNT) {{DNT}} and the Platform for Privacy Preferences (P3P) {{P3P}} have not achieved widespread adoption and have proven inadequate for addressing nuanced privacy needs.
 These protocols do not provide the participant-specific policy signaling, lifecycle handling, or home-network operational posture needed here.
 They also do not provide a practical basis for recording that a participating device or associated service was presented with a household policy instance.
 
@@ -176,11 +195,11 @@ The two approaches may complement each other in a deployment, but MUD does not p
 
 ### Privacy Vocabularies and Policy Models
 
-Vocabulary and policy-expression efforts such as the Data Privacy Vocabulary (DPV) and ODRL are closer to the content layer than to the signaling layer.
+Vocabulary and policy-expression efforts such as the Data Privacy Vocabulary (DPV) {{DPV}} and the Open Digital Rights Language (ODRL) {{ODRL}} are closer to the content layer than to the signaling layer.
 PPD does not attempt to replace such work with a new general-purpose ontology or rights language.
 Instead, PPD separates concerns: this architecture defines roles and
 lifecycle; {{?I-D.draft-dsmullen-ppd-taxonomy}} defines the core fields and
-shared computable floor that can map to richer vocabularies; and
+shared core vocabulary that can map to richer vocabularies; and
 {{?I-D.draft-dsmullen-ppd-protocol}} defines the participant-facing signaling
 path by which an effective household policy is presented and acknowledged.
 
@@ -192,7 +211,7 @@ The scenarios focus on discovery, association, reassociation, and mixed-particip
 
 ## Initial Discovery and Association
 
-A PPD participant joins the home network and obtains one or more candidate PPD service endpoints through configuration or local network discovery.
+A PPD participant joins the home network and obtains one or more candidate PPD service endpoints through configuration, provisioning, or an optional local-network discovery profile.
 In a common home deployment model, the PPD service endpoint is hosted by a residential gateway or equivalent home-network service.
 Discovery identifies reachability, not authority.
 The participant establishes a secure connection to a selected endpoint, confirms that endpoint through the applicable trust mechanism, retrieves the applicable effective policy instance, and acknowledges receipt of that policy instance.
@@ -202,11 +221,13 @@ The PPD service endpoint also determines the initial freshness state of that ass
 
 ## Policy Update and Reassociation
 
-The household policy, or the participant's effective policy, changes.
-The PPD service endpoint immediately invalidates current association for the participant.
-The participant enters a needs-reassociation state until it retrieves and acknowledges the updated effective policy instance.
-This scenario illustrates that association state is tied to a specific policy instance and not to prior acknowledgments alone.
-Reassociation re-establishes current association by confirming that the participant has seen the latest applicable policy instance.
+The applicable effective policy changes for a participant.
+The PPD service endpoint immediately marks the association as needing
+reassociation. The participant can detect the change on its next effective-policy
+retrieval or receive a reassociation indication during renewal. The participant
+restores current association by retrieving and acknowledging the updated effective
+policy instance. {{?I-D.draft-dsmullen-ppd-protocol}} specifies how the endpoint
+conveys these indications during participant-initiated exchanges.
 
 ## Association Freshness Expiry and Renewal
 
@@ -250,7 +271,7 @@ Their presence can inform transparency and local management decisions, but it do
 ## Enable Flexibility
 
 * Allow deployments to place policy storage and effective-policy derivation locally or remotely without changing the baseline participant-facing contract.
-* Leave room for deployment-specific protocol profiles where constrained environments or different operational models require them, including trusted-intermediary participation for devices that cannot satisfy the minimum authenticated direct-participant bar.
+* Leave room for deployment-specific protocol profiles where constrained environments or different operational models require them, including trusted-intermediary participation for devices that cannot satisfy the authentication requirements for direct participation.
 
 ## Facilitate Transparency
 
@@ -287,17 +308,21 @@ This document makes the following assumptions:
 * Resource Constraints: Participants and home-network components may be
   constrained in processing power, memory, or bandwidth. The architecture
   therefore favors lightweight participant-facing interaction. Where a device
-  cannot satisfy the minimum authenticated direct-participant bar, this
+  cannot satisfy the authentication requirements for direct participation, this
   architecture expects indirect participation through a trusted intermediary
   rather than weakening the meaning of direct participation.
 * Single User Policy: Each participant is assumed to be governed by one
   effective household policy at a time. Multi-user reconciliation may be
   relevant in some deployments, but it is outside the baseline architecture.
-* Endpoint Discovery and Trust: Configuration or local-network mechanisms can
-  identify candidate PPD service endpoints, but discovery alone does not
-  establish authority. The applicable protocol profile needs a separate way to
+* Endpoint Discovery and Trust: Every participant supports a configured or
+  provisioned candidate PPD service origin. Deployments MAY also use
+  local-network discovery profiles. Configuration or local-network mechanisms
+  can identify candidate service origins, but discovery alone does not establish
+  authority. The applicable protocol profile needs a separate way to
   authenticate the selected endpoint and confirm that the policy it presents
-  is authoritative for the participant's household context.
+  is authoritative for the participant's household context. This keeps the
+  baseline architecture link-neutral and does not make Wi-Fi-specific
+  onboarding mandatory for all participants.
 
 ## Association State and Freshness
 
@@ -326,6 +351,26 @@ are not the source of truth for whether association is current.
 The PPD service endpoint determines whether a participant is current, stale, or
 in needs reassociation.
 
+The diagram shows association transitions as tracked by the service endpoint.
+The policy-change transition also applies when a relevant participant state
+change or loss of association state requires reassociation.
+
+~~~
+[No association] --- receive and acknowledge policy --> [Current]
+
+             freshness expires, policy unchanged
+ [Current] -----------------------------------------> [Stale]
+     ^                                                   |
+     +---------------- successful renewal ----------------+
+
+ [Current] --- policy changes --+
+                                v
+ [Stale] ----- policy changes --> [Needs reassociation]
+                                          |
+ [Current] <--- receive and acknowledge --+
+                     current policy
+~~~
+
 ## Discovery and Policy-Authority Boundary
 
 This architecture separates discovery of a participant-facing service endpoint
@@ -333,6 +378,22 @@ from trust establishment.
 A participant may learn one or more candidate PPD service endpoints through
 configuration or local network mechanisms, but discovery alone does not make
 any candidate authoritative.
+Every participant supports a configured or provisioned candidate PPD service
+origin. Deployments MAY also use local-network discovery profiles.
+Such profiles may use local naming, default-gateway probing, multicast service
+discovery, DHCP-delivered hints, or technology-specific onboarding assistance.
+This architecture does not require one universal automatic mechanism, because
+deployments and participant capabilities vary.
+That keeps discovery link-neutral and avoids hard-coding one Wi-Fi-specific
+onboarding model into the baseline architecture.
+
+These mechanisms identify candidate service origins. The companion protocol
+uses the origin-level `/.well-known/ppd` resource to confirm PPD support and
+obtain a `service_base_uri`.
+Protocol operation references are resolved relative to that URI, allowing the
+API to use a deployment-selected path prefix. This keeps origin discovery
+separate from API path layout.
+
 Before treating a policy instance as authoritative, the participant needs the
 applicable protocol profile to authenticate the selected endpoint and confirm
 that it is authorized to present policy for the household context.
@@ -356,14 +417,18 @@ concrete mechanism details.
 
 ## Key Components
 
-User Interface: A user-friendly interface (e.g., mobile app, web portal) for creating and managing privacy preferences.
+User Interface: An interface, such as a mobile app or web portal, that a household uses to create and manage privacy preferences.
 
 PPD Service Endpoint: A participant-facing service through which PPD participants discover, retrieve, and acknowledge applicable policy instances.
 In a common home deployment model, this service is hosted by a residential gateway or equivalent home-network service.
 A participant may learn candidate PPD service endpoints through configuration or local network discovery, but it treats a selected endpoint as authoritative only after the applicable trust mechanism succeeds.
 
 Policy Authority: The authoritative source of household policy state and any inputs used for effective policy derivation.
-The policy authority may be local or remote.
+The policy authority and PPD service endpoint are logical roles. Both can run
+on the same residential gateway, or a gateway can expose the service endpoint
+and obtain effective policies from a hosted policy authority. A deployment
+with separate components preserves the policy and authority bindings described
+above.
 A PPD service endpoint can obtain policy from a policy authority without exposing internal storage or computation topology to participants.
 Participants are not required to discover or communicate with the policy authority directly in the baseline architecture.
 
@@ -385,9 +450,8 @@ The process begins when a household defines privacy preferences. Those
 preferences may express which types of data may be collected, under what
 conditions data may be processed or shared, and which retention practices are
 acceptable. User-interface design for authoring those preferences is out of
-scope, as are the detailed semantic fields and qualifier families used in the
-policy representation; those are defined in
-{{?I-D.draft-dsmullen-ppd-taxonomy}}.
+scope. {{?I-D.draft-dsmullen-ppd-taxonomy}} defines the detailed semantic
+fields and qualifier families used in the policy representation.
 
 Once created, the preferences are maintained by a policy authority, which may
 be local or remote and may include storage, effective-policy derivation, or
@@ -417,14 +481,11 @@ or fatiguing prompting.
 
 Current association is not indefinite.
 If the participant does not renew before the freshness interval expires, the PPD service endpoint treats the association as stale even if the applicable effective policy instance is unchanged.
-Reassociation is required when current association can no longer be confirmed.
-This can occur because the applicable effective policy changed, participant
-state relevant to effective policy derivation changed, the association became
-stale, or enough state was lost that the prior association can no longer be
-trusted. Reassociation re-establishes current association by retrieving and
-acknowledging the latest applicable effective policy instance, or by
-completing the applicable renewal procedure when the policy instance is
-unchanged.
+A participant with stale association can restore current association through
+renewal if the applicable policy instance is unchanged and the endpoint
+accepts renewal. When reassociation is required, the participant restores
+current association by retrieving and acknowledging the latest applicable
+effective policy instance.
 
 {{?I-D.draft-dsmullen-ppd-protocol}} defines the participant-facing message
 formats, baseline machine-readable encoding, and the way association freshness
@@ -450,7 +511,7 @@ Any local response to unmanaged devices, such as notification, inventory display
 The specific details of the privacy policy language are out of scope for this
 document. The policy vocabulary and taxonomy of privacy concepts and
 attributes are defined in {{?I-D.draft-dsmullen-ppd-taxonomy}}, including the
-compact identifier model, the shared computable semantic floor, extension
+compact identifier model, the shared core vocabulary for interoperable comparison, extension
 namespaces, and the mapping expectations used by
 {{?I-D.draft-dsmullen-ppd-protocol}}.
 
@@ -461,7 +522,7 @@ namespaces, and the mapping expectations used by
 * Extensible: The language should be flexible enough to accommodate evolving privacy needs and technologies.
 * Internationalization-compatible: Policies and identifiers used within them may need to support multilingual environments and non-ASCII characters.
 
-To ensure consistent interpretation and comparison of string-based policy elements, such as device names, labels, or category identifier string handling practices should align with the guidelines defined in {{?RFC7564}}.
+To ensure consistent interpretation and comparison of string-based policy elements, such as device names, labels, or category identifier string handling practices should align with the guidelines defined in {{?RFC8264}}.
 This is particularly important when identifiers or user-facing labels are created, stored, or matched across vendors or systems that operate in different locales or character encodings.
 
 # Future Work
@@ -493,7 +554,6 @@ Future work may include:
 
 * Optional participant status reporting models and device-side implementation expectations.
 * Recordkeeping mechanisms for correlating policy delivery and acknowledgment records.
-* State models that distinguish current, stale, and needs-reassociation participant status.
 * Deconfliction strategies for devices unable to meet all user-defined constraints.
 * Deployment-local management options, such as notifications or inventory display.
 
@@ -526,7 +586,7 @@ In contexts where privacy preferences or taxonomy elements involve user-facing o
 
 * Define string normalization and comparison rules, particularly for internationalized text.
 * Support identifier consistency across diverse vendors and locales.
-* Consider alignment with {{?RFC7564}} for handling Unicode-aware identifiers in a secure and interoperable way.
+* Consider alignment with {{?RFC8264}} for handling Unicode-aware identifiers in a secure and interoperable way.
 
 
 # Security Considerations
